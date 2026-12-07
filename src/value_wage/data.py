@@ -18,6 +18,8 @@ import pandera.pandas as pa
 from pandera.pandas import Column, DataFrameSchema
 
 from value_wage.config import Settings, get_settings
+from value_wage.sources.external_contracts import apply_external_contracts
+from value_wage.sources.fm_seasons import FMSeasonReport, attach_fm_seasons
 from value_wage.sources.transfermarkt_kaggle import TMJoinReport, build_tm_target_frame
 
 MASTER_FILENAME = "master_fm26_pl.parquet"
@@ -142,6 +144,8 @@ class TMLoadResult:
     master_sha256: str
     tm_dir: Path
     join_report: TMJoinReport
+    fm_report: FMSeasonReport | None = None
+    external_rows: int = 0
 
 
 def load_master_with_tm(settings: Settings | None = None) -> TMLoadResult:
@@ -158,10 +162,21 @@ def load_master_with_tm(settings: Settings | None = None) -> TMLoadResult:
             f"TM Kaggle dump directory {settings.paths.tm_dir} missing. "
             "Extract https://www.kaggle.com/datasets/davidcariboo/player-scores there."
         )
-    expanded, report = build_tm_target_frame(master_result.frame, settings.paths.tm_dir)
+    # Replace the FM26-for-every-season FM columns with each season's own FM record.
+    with_fm, fm_report = attach_fm_seasons(
+        master_result.frame,
+        settings.paths.raw_dir,
+        settings.paths.fm_potential_ranges,
+        impute_fm25_ratings=settings.fm25_impute_ratings,
+    )
+    expanded, report = build_tm_target_frame(with_fm, settings.paths.tm_dir)
+    # Optional externally sourced contract dates / wages per (player, season, snapshot).
+    expanded, n_external = apply_external_contracts(expanded, settings.paths.external_contracts)
     return TMLoadResult(
         frame=expanded,
         master_sha256=master_result.sha256,
         tm_dir=settings.paths.tm_dir,
         join_report=report,
+        fm_report=fm_report,
+        external_rows=n_external,
     )

@@ -49,6 +49,7 @@
     "current_ability",
     "potential",
     "potential_gap",
+    "potential_is_dynamic",
     "fm_technical_mean",
     "fm_mental_mean",
     "fm_physical_mean",
@@ -60,12 +61,12 @@
     "foot"
   ],
   "best_params": {
-    "num_leaves": 17,
-    "min_data_in_leaf": 8,
-    "learning_rate": 0.009352056657749503,
-    "feature_fraction": 0.6532053043138162,
-    "bagging_fraction": 0.5077551909971135,
-    "lambda_l1": 0.8697728616693503,
-    "lambda_l2": 0.000394586852918309
+    "num_leaves": 18,
+    "min_data_in_leaf": 13,
+    "learning_rate": 0.013681929541391085,
+    "feature_fraction": 0.6006202926089541,
+    "bagging_fraction": 0.870702755588763,
+    "lambda_l1": 1.994006566107386e-05,
+    "lambda_l2": 1.9787952857512096e-05
   }
 }

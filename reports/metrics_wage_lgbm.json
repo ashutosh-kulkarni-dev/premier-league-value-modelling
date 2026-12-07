@@ -1,11 +1,11 @@
 {
   "target": "wage",
   "model": "lgbm",
-  "n_test": 1008,
-  "mae_log": 0.2642,
-  "mae_log_ci": "[0.2404, 0.2875]",
-  "r2_log": 0.8392,
-  "r2_log_ci": "[0.8058, 0.8695]",
-  "spearman": 0.9338,
-  "median_abs_pct_error": 0.1347
+  "n_test": 1010,
+  "mae_log": 0.3612,
+  "mae_log_ci": "[0.3383, 0.3842]",
+  "r2_log": 0.8072,
+  "r2_log_ci": "[0.7752, 0.8347]",
+  "spearman": 0.8746,
+  "median_abs_pct_error": 0.2431
 }

@@ -1,0 +1,30 @@
+{
+  "player_seen_in_train": {
+    "n": 737.0,
+    "r2_log": 0.8455,
+    "mae_log": 0.3155,
+    "spearman": 0.9124,
+    "median_abs_pct_error": 0.2254
+  },
+  "player_not_seen_in_train": {
+    "n": 278.0,
+    "r2_log": 0.7872,
+    "mae_log": 0.4153,
+    "spearman": 0.8574,
+    "median_abs_pct_error": 0.2767
+  },
+  "snapshot_start": {
+    "n": 508.0,
+    "r2_log": 0.811,
+    "mae_log": 0.3428,
+    "spearman": 0.9042,
+    "median_abs_pct_error": 0.2296
+  },
+  "snapshot_end": {
+    "n": 507.0,
+    "r2_log": 0.8477,
+    "mae_log": 0.3429,
+    "spearman": 0.9045,
+    "median_abs_pct_error": 0.253
+  }
+}

@@ -8,18 +8,26 @@ A regression pipeline and static web app that predict Premier League players' **
 
 ## Headline metrics (season holdout)
 
-Train on **2023-24 + 2024-25**, test on the held-out **2025-26** season — the model has never seen these players at that time point.
+Train on **2023-24 + 2024-25**, test on the held-out **2025-26** season. The test *season* is unseen, but about 70% of test rows are players who also appear (in an earlier season) in training, so metrics are also reported for players the model has never seen.
 
 | Metric | Value model | Wage model |
 |---|---:|---:|
-| **R² (log target)** | **0.784** | **0.839** |
-| MAE (log target) | 0.392 | 0.264 |
-| MAE (native) | €7.3M | €15k / wk |
-| **Median absolute % error** | **27.8%** | **13.5%** |
-| Mean absolute % error | 49.0% | 51.0% |
-| Spearman rank corr. | 0.874 | 0.934 |
-| Test players (2025-26) | 1,015 | 1,008 |
-| Winning algorithm | LightGBM | LightGBM |
+| **R² (log target)** | **0.829** (95% CI 0.802–0.854) | **0.807** (95% CI 0.775–0.835) |
+| MAE (log target) | 0.343 | 0.361 |
+| MAE (native) | €6.3M | €25k / wk |
+| **Median absolute % error** | **24.2%** | **24.3%** |
+| Mean absolute % error | 43.1% | 46.6% |
+| Spearman rank corr. | 0.904 | 0.875 |
+| Test rows (2025-26, two snapshots per player) | 1,015 | 1,010 |
+| — players **not** seen in training: R² / median % error | 0.787 / 27.7% (n=278) | 0.794 / 28.1% (n=312) |
+| — players seen in training: R² / median % error | 0.846 / 22.5% (n=737) | 0.710 / 22.6% (n=698) |
+| Production algorithm | LightGBM | LightGBM |
+
+Breakdowns are written by `vw evaluate run` to `reports/metrics_{target}_lgbm_breakdown.json` (also split by start/end snapshot).
+
+**Earlier versions of this README reported wage R² 0.839 / 13.5% median error.** Those figures came from a build that gave every season the *FM26* record, so each player had one wage across all three seasons and the same label appeared in train and test. With per-season FM data (below) the wage figures above are the honest ones.
+
+**What the wage target is.** `wage_pw` is Football Manager's in-game wage, not a club-reported salary. The model partly learns FM's own relationship between ratings and wages, so treat the wage model as "FM-estimated wage", not real pay.
 
 Mean APE is tail-heavy — a small subset of low-value players produce extreme relative errors — so the **median is the honest central-tendency measure**. Rank correlation (Spearman) is high, which is what matters for a mispricing ranking.
 
@@ -53,11 +61,19 @@ Each prediction shows a confidence tier — the model's **backtested typical err
 Three data sources feed a per-season, per-snapshot master (two snapshots per season — pre-season "start" and end-of-season "end"). Only the **2025-26 Premier League** roster (20 clubs) is published to the app.
 
 ### Football Manager attributes (per season)
-- **2023-24** → FMInside FM24 scrape of the PL cohort
-- **2024-25** → FM24 in-game HTML export after mid-season editor-data updates (transfers, CA/PA changes, aging)
-- **2025-26** → FMInside FM26 scrape of the PL cohort
+Attached by `src/value_wage/sources/fm_seasons.py` during `vw data build`; each season gets its own FM record, never another season's.
 
-Technical, mental, physical and goalkeeping attributes plus `current_ability` / `potential` are carried per season. Goalkeeping attributes apply to GK rows only.
+| Season | Source | Attributes | Wage | Current ability / potential | Contract date |
+|---|---|---|---|---|---|
+| 2023-24 | FMInside FM24 scrape | ✓ | ✓ | ✓ | ✓ |
+| 2024-25 | FM24 in-game HTML export (editor-data updates) | ✓ | ✓ | midpoint of the player's FM24 and FM26 values (flagged in `ca_source`/`pa_source`; `VW_FM25_IMPUTE_RATINGS=false` turns it off) | ✗ — not available |
+| 2025-26 | FMInside FM26 scrape | ✓ | ✓ | ✓ | ✓ |
+
+- **Matching**: by FM id where the master has one, otherwise by unique normalised name (ambiguous names stay unmatched). Matched to an FM record: 94% of player-seasons in 2023-24, 88% in 2024-25, 94% in 2025-26 (2024-25 current ability is present for 77%, because some matched players have no FM24/FM26 rating to interpolate from). Name matches were checked against Transfermarkt birth dates (all within 3 years).
+- **Dynamic potential**: FMInside publishes an exact potential for some players and only a range ("Potential between 65 and 80") for "dynamic potential" players. For dynamic players only, the range midpoint fills `potential` and `potential_is_dynamic` = 1; exact values are never changed. Ranges are parsed from saved pages with `vw data fm-ranges`.
+- **2024-25 ratings are an interpolation.** FM25 was never released, so they use FM26 data, i.e. information from the test season's game edition (not its labels). Turning the imputation off lowers value-model holdout R² from 0.829 to 0.811 (median error 24.2% → 25.1%).
+- **Contracts**: FM gives one contract date per database (one per season); 2024-25 has none, and mid-season renewals are not captured. A per-snapshot override file is supported (`data/raw/external/contracts_wages.csv`, schema in `sources/external_contracts.py`) but no such data is included.
+- Goalkeeping attributes apply to GK rows only; outfield technical attributes are blank for most goalkeepers by design.
 
 ### Understat (per season)
 - Minutes, matches, goals, assists, xG, non-penalty xG, xA, xG chain, xG buildup, key passes, shots — converted to per-90 rates during feature engineering.
@@ -77,7 +93,7 @@ Name normalisation ASCII-folds **and transliterates baked-in Latin-extended lett
 
 ## Feature set
 
-The model consumes an explicit allowlist (`config/features.yaml`) — nothing enters the matrix via star-select. Current set: **54 features** (52 numeric + 2 categorical).
+The model consumes an explicit allowlist (`config/features.yaml`) — nothing enters the matrix via star-select. Current set: **55 features** (53 numeric + 2 categorical).
 
 | Group | Count | Examples |
 |---|---:|---|
@@ -86,12 +102,14 @@ The model consumes an explicit allowlist (`config/features.yaml`) — nothing en
 | FM technical | 10 | finishing, passing, dribbling, technique, marking, tackling, heading, long_shots, crossing, first_touch |
 | FM mental | 14 | composure, decisions, vision, work_rate, positioning, teamwork, anticipation, leadership, concentration, determination, bravery, flair, aggression, off_the_ball |
 | FM physical | 5 | pace, acceleration, strength, stamina, jumping_reach |
-| FM aggregates | 6 | current_ability, potential, potential_gap, fm_technical_mean, fm_mental_mean, fm_physical_mean |
+| FM aggregates | 7 | current_ability, potential, potential_gap, potential_is_dynamic, fm_technical_mean, fm_mental_mean, fm_physical_mean |
 | Contract | 1 | months_to_contract_end |
-| Market inflation (exogenous) | 1 | market_inflation_index |
+| Market-era context (exogenous) | 1 | market_inflation_index (a 3-valued season-level constant, see below) |
 | Categorical | 2 | primary_position, foot |
 
-**Market inflation, done non-leakily.** `market_inflation_index` is a per-season transfer-market inflation factor (base 2023-24 = 1.0 → ~1.0 / 1.4 / 1.6) computed as the median market value across the **big-5 European leagues *excluding* the Premier League**. Because the reference population is disjoint from the PL players being predicted, it tracks market-wide inflation **without** leaking the held-out season's PL values.
+**Market-era feature (`market_inflation_index`) — non-leaky, but only a season label.** The index is the median Transfermarkt value of players in the other four big-5 leagues (La Liga, Bundesliga, Serie A, Ligue 1 — Premier League excluded), per season, scaled so 2023-24 = 1.0 (≈ 1.0 / 1.4 / 1.6). Because that reference population is disjoint from the PL players being predicted, it cannot leak the held-out season's PL values.
+
+It should not be read as an inflation *adjustment*. It takes only three distinct values, one per season, so to the model it is a season identifier. The training seasons carry only 1.0 and 1.4; the held-out season's 1.6 lies outside that range, and tree models do not extrapolate — every split on the index treats 1.6 the same as the largest value seen in training (1.4). The model therefore learns the 2023-24 → 2024-25 price-level step but does not learn to scale predictions up for 2025-26; the market inflation that the test season shows is only partly captured, and the top end of the market reads low as a result (see Known limitations). Handling this properly needs a target or model that scales with the index (e.g. predicting value relative to the season index, or a linear/ratio term), which is not implemented.
 
 The target and the FM money fields (`value_high`, `sell_value`, `release_clause`), along with any PL-cohort season aggregates derived from the targets, are **excluded** to prevent label leakage. The exclusion is enforced in `config/features.yaml`, in the training path (`_assert_no_leakage`), and by `tests/test_no_leakage.py`. Club and season identifiers are also excluded — they'd absorb the budget/market signal the project exists to explain.
 
@@ -100,7 +118,7 @@ The target and the FM money fields (`value_high`, `sell_value`, `release_clause`
 ## Modelling
 
 - **Targets**: `log1p(market_value_eur)` and `log1p(wage_pw)` — right-skewed targets benefit from log-space training.
-- **Algorithm**: LightGBM, selected over XGBoost, CatBoost and HistGradientBoosting in an Optuna bake-off.
+- **Algorithm**: LightGBM. LightGBM, XGBoost and CatBoost were each tuned with 50+ Optuna trials on the same CV. By the pre-declared rule (lowest CV log-MAE), LightGBM wins for value (0.414 vs 0.416 XGB, 0.425 CatBoost); for wage XGBoost is marginally ahead (0.432 vs 0.436 LightGBM, 0.448 CatBoost). The gap is within CV noise and LightGBM is kept for both targets as a single model family; the holdout was not used to choose. HistGradientBoosting has not been tuned in this version.
 - **Split**: season-based — train **2023-24 + 2024-25**, test **2025-26** (held out). A **GroupKFold on `player_id`** for the inner CV stops the same player landing in both inner-train and inner-val.
 - **Hyperparameters**: Optuna TPE sampler + MedianPruner; best parameters pinned.
 - **Confidence**: backtested typical % error by positional area × value tier (see **Confidence** above).
@@ -113,14 +131,18 @@ The production GBM is benchmarked against two simpler reference models on the sa
 - **ElasticNet** (regularized linear, self-tuned `alpha` + `l1_ratio` over GroupKFold) — L2 absorbs the many correlated features; L1 zeros out irrelevant ones.
 - **Random Forest** (bagged trees) — nonlinearity without boosting.
 
-Held-out 2025-26 R² (log target) — the ladder behaves as expected, and LightGBM earns its place:
+Held-out 2025-26 R² (log target):
 
 | Model | Value R² | Wage R² |
 |---|---:|---:|
-| Median-by-position (floor) | 0.05 | −0.07 |
-| ElasticNet | 0.73 | 0.75 |
-| Random Forest | 0.70 | 0.80 |
-| **LightGBM (production)** | **0.78** | **0.84** |
+| Median-by-position (floor) | 0.05 | −0.01 |
+| ElasticNet | 0.78 | 0.59 |
+| Random Forest | 0.76 | 0.74 |
+| XGBoost (tuned) | 0.82 | 0.80 |
+| CatBoost (tuned) | 0.83 | 0.80 |
+| **LightGBM (production)** | **0.83** | **0.81** |
+
+For value, the boosters beat the linear baseline by ~0.05 R²; most of the signal is captured linearly. The three tuned boosters are within ~0.01 R² of each other.
 
 Reproduce with `vw compare run --target value|wage` (writes `reports/model_comparison_{target}.{csv,md}`).
 
@@ -129,8 +151,10 @@ Reproduce with `vw compare run --target value|wage` (writes `reports/model_compa
 ## Known limitations
 
 1. **Transfermarkt noise ceiling** — TM market values are crowdsourced; published studies place their inherent variance at ~20–30%. Part of the model's residual is this noise, not modelling error.
-2. **Non-uniform market drift** — the market inflated materially from 2024-25 to 2025-26, and *unevenly*: the most expensive players inflated more than squad players. The exogenous `market_inflation_index` lets the tree track this per-player, but a single market has no perfect scalar; typical players are well-centred while the very top end still reads slightly low. Future seasons require the index to be recomputed.
-3. **Feature coverage** — academy / fringe players absent from Transfermarkt's directory are kept as predict-only (no labelled target) and don't contribute to the metrics.
+2. **Market drift is not modelled out-of-range** — the market inflated materially from 2024-25 to 2025-26, and *unevenly*: the most expensive players inflated more than squad players. `market_inflation_index` is a season-level constant (1.0 / 1.4 / 1.6) and trees cannot extrapolate beyond the 1.0–1.4 range seen in training, so it does not give the model the 2025-26 price level. The residual is visibly tier-dependent on the 2025-26 holdout: mean log residual (actual − predicted) is −0.39 for players under €5M, −0.01 for €5–15M, +0.08 for €15–40M and +0.25 for €40M+ (the model over-predicts cheap players and under-predicts expensive ones). Part of this is mechanical — tiers here are binned on the *actual* value, which by itself induces regression-to-the-mean — but it shows in the mispricing boards: all 20 of the top "undervalued" players are under €5M, and 14 of the top 20 "overvalued" are €15M or more. Read the boards as a ranking within a value band, not across the whole squad. Each future season will also fall outside the training range, so the index would need to be redesigned (not just recomputed) to help.
+3. **Contract and wage history** — no source in this repo records the contract (or wage) in force at each snapshot. FM gives one value per season; 2024-25 has no contract date at all, so `months_to_contract_end` is missing for that season. Capology publishes per-season wage estimates (partly algorithmic) under a paid licence; it is not included.
+4. **"Start" snapshot uses full-season stats** — the 1 Aug valuation is paired with that season's Understat output, which had not happened yet on 1 Aug. On the holdout the start and end snapshots score similarly (R² 0.811 vs 0.848), but a strict pre-season forecast would use prior-season stats.
+5. **Feature coverage** — academy / fringe players absent from Transfermarkt's directory are kept as predict-only (no labelled target) and don't contribute to the metrics.
 
 ---
 
