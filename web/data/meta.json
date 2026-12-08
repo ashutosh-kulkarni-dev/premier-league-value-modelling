@@ -7,7 +7,19 @@
         "point_mae_log": 0.3428,
         "point_spearman": 0.9043,
         "median_ape_pct": 24.2,
-        "n_test": 1015
+        "n_test": 1015,
+        "seen_vs_new": {
+          "seen": {
+            "n": 737,
+            "r2_log": 0.8455,
+            "median_ape_pct": 22.5
+          },
+          "new": {
+            "n": 278,
+            "r2_log": 0.7872,
+            "median_ape_pct": 27.7
+          }
+        }
       },
       "confidence": {
         "tier_bounds": [
@@ -210,7 +222,19 @@
         "point_mae_log": 0.3612,
         "point_spearman": 0.8746,
         "median_ape_pct": 24.3,
-        "n_test": 1010
+        "n_test": 1010,
+        "seen_vs_new": {
+          "seen": {
+            "n": 698,
+            "r2_log": 0.7102,
+            "median_ape_pct": 22.6
+          },
+          "new": {
+            "n": 312,
+            "r2_log": 0.7944,
+            "median_ape_pct": 28.1
+          }
+        }
       },
       "confidence": {
         "tier_bounds": [

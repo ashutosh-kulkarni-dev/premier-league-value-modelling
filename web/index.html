@@ -288,11 +288,6 @@
   .hero-stat .hs-sub{font-size:11px;margin-top:3px}
 
   /* ==== Dashboard confidence split ==== */
-  .conf-split{display:flex;height:9px;border-radius:5px;overflow:hidden;margin-top:12px;background:var(--line-soft)}
-  .conf-split span{display:block;height:100%}
-  .conf-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
-  .conf-legend .ci{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
-  .conf-legend .dot{width:9px;height:9px;border-radius:3px}
 
   /* ==== Dark theme ==== */
   :root[data-theme="dark"]{
@@ -334,7 +329,6 @@
   :root[data-theme="dark"] .pill-link:hover{background:#2a323d}
   :root[data-theme="dark"] .shap-item .bar,
   :root[data-theme="dark"] .pct-bars,
-  :root[data-theme="dark"] .conf-split{background:#1f2630}
   :root[data-theme="dark"] .shap-item .bar::after{background:#39414d}
   :root[data-theme="dark"] .pl-cell img,
   :root[data-theme="dark"] .player-header img,
@@ -450,14 +444,22 @@
       </div>
       <div class="pct-bars" id="verdict-bar"></div>
       <div class="legend" id="verdict-legend"></div>
-      <div class="metric-label" style="margin-top:18px">Model confidence</div>
-      <div class="conf-split" id="conf-split"></div>
-      <div class="conf-legend" id="conf-legend"></div>
+      <div class="metric-label" style="margin-top:18px">Typical error: seen vs new players</div>
+      <div class="metrics" style="grid-template-columns:1fr 1fr;margin-top:8px">
+        <div class="metric">
+          <div class="metric-value" id="kpi-seen">—</div>
+          <div class="metric-sub" id="kpi-seen-sub">Players who also appear in the training seasons.</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="kpi-new">—</div>
+          <div class="metric-sub" id="kpi-new-sub">Players the model never saw in training — the honest test.</div>
+        </div>
+      </div>
     </section>
 
     <section class="panel panel-pad chart-panel">
       <div class="panel-head"><div><div class="panel-title">Prediction accuracy</div></div></div>
-      <div style="font-size:10px;color:var(--muted)">Each dot = one scored player (log scale). Dashed line = perfect prediction. Points above = model too low; below = model too high.</div>
+      <div style="font-size:10px;color:var(--muted)">Each dot = one scored player (log scale). Dashed line = perfect prediction. Points above = model too high; below = model too low.</div>
       <div class="chart-wrap"><canvas id="scatter-chart"></canvas></div>
     </section>
 
@@ -1072,15 +1074,15 @@ function renderDashboard() {
     <span class="legend-item"><i class="check ck-pink">✓</i>Poor ${vCounts.poor}</span>
   `;
 
-  // Confidence split (High / Medium / Low) across scored players for this target.
-  const cc = { High:0, Medium:0, Low:0, Unknown:0 };
-  for (const r of rows) cc[computeConfidence(target, r.position, r.pred).label]++;
-  const ct = (cc.High + cc.Medium + cc.Low) || 1;
-  const CCOL = { High:'#166534', Medium:'#b45309', Low:'#991b1b' };
-  document.getElementById('conf-split').innerHTML =
-    ['High','Medium','Low'].map(k => `<span style="width:${cc[k]/ct*100}%;background:${CCOL[k]}"></span>`).join('');
-  document.getElementById('conf-legend').innerHTML =
-    ['High','Medium','Low'].map(k => `<span class="ci"><span class="dot" style="background:${CCOL[k]}"></span>${k} ${cc[k]} (${(cc[k]/ct*100).toFixed(0)}%)</span>`).join('');
+  // Holdout median |% error| for players seen in training vs players new to the model.
+  const svn = meta.seen_vs_new || {};
+  for (const [key, label] of [['seen', 'Players who also appear in the training seasons'],
+                              ['new',  'Players the model never saw in training — the honest test']]) {
+    const g = svn[key];
+    document.getElementById(`kpi-${key}`).textContent = g ? '±' + g.median_ape_pct.toFixed(1) + '%' : '—';
+    document.getElementById(`kpi-${key}-sub`).textContent =
+      g ? `${label} (n=${g.n}, R² ${g.r2_log.toFixed(2)}).` : `${label}.`;
+  }
 
   renderScatter(rows, unit);
   renderVerdictChart(vCounts);

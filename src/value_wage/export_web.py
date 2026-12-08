@@ -102,7 +102,7 @@ class WebBundle:
     n_detail: int
 
 
-# -------- Phase 1 enrichment: bio, career, stats timeline, value trajectory --------
+# -------- Profile enrichment: bio, career, stats timeline, value trajectory --------
 
 
 def _load_bio(tm_dir: Path) -> dict[int, dict[str, Any]]:
@@ -346,7 +346,7 @@ def export(settings: Settings | None = None, model_name: str = "lgbm") -> WebBun
     web_dir.mkdir(parents=True, exist_ok=True)
     features = pd.read_parquet(settings.paths.processed_features)
 
-    # -------- Phase 1 enrichment: load the extra Kaggle tables --------
+    # -------- Profile enrichment: load the extra Kaggle tables --------
     tm_dir = settings.paths.tm_dir
     # Resolve TM player ids for everyone in our master. Build a mapping once.
     tm_master = pd.read_parquet(settings.paths.processed_master_tm)
@@ -517,13 +517,31 @@ def export(settings: Settings | None = None, model_name: str = "lgbm") -> WebBun
         a_eur = np.expm1(a_log)
         p_eur = np.expm1(p_log)
         denom = np.maximum(a_eur, 1.0)
-        metrics = {
+        metrics: dict[str, Any] = {
             "point_r2_log": round(float(r2_score(a_log, p_log)), 4),
             "point_mae_log": round(float(np.mean(np.abs(a_log - p_log))), 4),
             "point_spearman": round(float(spearmanr(a_log, p_log).correlation), 4),
             "median_ape_pct": round(float(np.median(np.abs(p_eur - a_eur) / denom) * 100), 1),
             "n_test": len(predictions_df),
         }
+        # Holdout split by "player also in the training seasons?" (written by `vw evaluate run`).
+        breakdown_path = (
+            settings.paths.reports_dir / f"metrics_{target}_{model_name}_breakdown.json"
+        )
+        if breakdown_path.exists():
+            bd = json.loads(breakdown_path.read_text(encoding="utf-8"))
+            metrics["seen_vs_new"] = {
+                label: {
+                    "n": int(bd[key]["n"]),
+                    "r2_log": bd[key]["r2_log"],
+                    "median_ape_pct": round(bd[key]["median_abs_pct_error"] * 100, 1),
+                }
+                for label, key in (
+                    ("seen", "player_seen_in_train"),
+                    ("new", "player_not_seen_in_train"),
+                )
+                if key in bd
+            }
         confidence = build_confidence_table(pd.DataFrame(conf_rows), target) if conf_rows else None
         meta_blocks["targets"][target] = {
             "model": artifact.model_name,
