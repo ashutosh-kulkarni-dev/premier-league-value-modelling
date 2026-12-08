@@ -26,6 +26,9 @@ class Paths(BaseModel):
     processed_dir: Path = PROJECT_ROOT / "data" / "processed"
     processed_features: Path = PROJECT_ROOT / "data" / "processed" / "features.parquet"
     processed_master_tm: Path = PROJECT_ROOT / "data" / "processed" / "master_with_tm.parquet"
+    raw_dir: Path = PROJECT_ROOT / "data" / "raw"
+    fm_potential_ranges: Path = PROJECT_ROOT / "data" / "raw" / "fm_potential_ranges.parquet"
+    external_contracts: Path = PROJECT_ROOT / "data" / "raw" / "external" / "contracts_wages.csv"
     models_dir: Path = PROJECT_ROOT / "data" / "processed" / "models"
     reports_dir: Path = PROJECT_ROOT / "reports"
     figures_dir: Path = PROJECT_ROOT / "reports" / "figures"
@@ -111,6 +114,10 @@ class Settings(BaseSettings):
     split: SplitConfig = Field(default_factory=SplitConfig)
     optuna: OptunaConfig = Field(default_factory=OptunaConfig)
     mlflow_experiment: str = "value-wage"
+    # 2024-25 current ability / potential do not exist (FM25 was never released); when True they
+    # are the midpoint of the player's FM24 and FM26 values and flagged in ca_source/pa_source.
+    # Set VW_FM25_IMPUTE_RATINGS=false to leave them blank (ablation).
+    fm25_impute_ratings: bool = True
 
     def load_features(self) -> FeatureLists:
         return FeatureLists.load(self.paths.features_yaml)

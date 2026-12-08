@@ -350,6 +350,10 @@ def build_feature_matrix(
         # feature exists and the matrix validates; real runs always have the dump.
         df["market_inflation_index"] = 1.0
 
+    # Flag set by sources.fm_seasons (1 = potential is the midpoint of a published range).
+    if "potential_is_dynamic" not in df.columns:
+        df["potential_is_dynamic"] = np.nan
+
     required = features.all_features()
     missing = [c for c in required if c not in df.columns]
     if missing:
@@ -369,6 +373,11 @@ def build_feature_matrix(
         "market_value_eur",
         "wage_pw",
         "player_tm_id",
+        # provenance of the per-season FM data (audit only; not model features)
+        "fm_match",
+        "ca_source",
+        "pa_source",
+        "contract_source",
     ]
     keep = [c for c in base_keep if c in df.columns] + required
     out_cols = list(dict.fromkeys(keep))  # de-dupe, order-preserving

@@ -54,6 +54,41 @@ def compute_metrics(y_true_log: np.ndarray, y_pred_log: np.ndarray) -> Metrics:
     )
 
 
+def breakdown_metrics(
+    y_true_log: np.ndarray,
+    y_pred_log: np.ndarray,
+    *,
+    seen_in_train: np.ndarray,
+    snapshot: np.ndarray,
+    min_n: int = 20,
+) -> dict[str, dict[str, float]]:
+    """Holdout metrics split by whether the player also appears in training and by snapshot.
+
+    The headline holdout number mixes players the model has already seen (in an earlier season)
+    with genuinely new ones. The two can differ a lot, so both are reported. Groups with fewer
+    than `min_n` rows are omitted.
+    """
+    groups: dict[str, np.ndarray] = {
+        "player_seen_in_train": np.asarray(seen_in_train, dtype=bool),
+        "player_not_seen_in_train": ~np.asarray(seen_in_train, dtype=bool),
+        "snapshot_start": np.asarray(snapshot) == "start",
+        "snapshot_end": np.asarray(snapshot) == "end",
+    }
+    out: dict[str, dict[str, float]] = {}
+    for name, mask in groups.items():
+        if int(mask.sum()) < min_n:
+            continue
+        m = compute_metrics(y_true_log[mask], y_pred_log[mask])
+        out[name] = {
+            "n": float(m.n),
+            "r2_log": round(m.r2_log, 4),
+            "mae_log": round(m.mae_log, 4),
+            "spearman": round(m.spearman, 4),
+            "median_abs_pct_error": round(m.median_abs_pct_error, 4),
+        }
+    return out
+
+
 def bootstrap_metric_ci(
     y_true_log: np.ndarray,
     y_pred_log: np.ndarray,

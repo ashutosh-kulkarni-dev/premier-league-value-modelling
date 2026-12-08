@@ -3,10 +3,10 @@
     "value": {
       "model": "lgbm",
       "metrics": {
-        "point_r2_log": 0.7836,
-        "point_mae_log": 0.3916,
-        "point_spearman": 0.8738,
-        "median_ape_pct": 27.8,
+        "point_r2_log": 0.8294,
+        "point_mae_log": 0.3428,
+        "point_spearman": 0.9043,
+        "median_ape_pct": 24.2,
         "n_test": 1015
       },
       "confidence": {
@@ -51,98 +51,98 @@
         },
         "lookup": {
           "GK": {
-            "<5M": 39.70124655242011,
-            "5-15M": 39.133603254634664,
-            "15-40M": 25.248264015508013,
-            "40M+": 27.007586106731914
+            "<5M": 46.78044785564073,
+            "5-15M": 42.44855779676667,
+            "15-40M": 26.224553406003388,
+            "40M+": 22.253677316597962
           },
           "DEF": {
-            "<5M": 49.0412777941702,
-            "5-15M": 29.91686414743554,
-            "15-40M": 21.83159412625116,
-            "40M+": 23.40300751924607
+            "<5M": 45.32212716548392,
+            "5-15M": 30.29916188032248,
+            "15-40M": 19.381491226100025,
+            "40M+": 18.55360226113653
           },
           "MID": {
-            "<5M": 107.41951286699445,
-            "5-15M": 20.060264297529727,
-            "15-40M": 19.733498249051426,
-            "40M+": 29.812797939006778
+            "<5M": 63.97664294095807,
+            "5-15M": 21.001611121032422,
+            "15-40M": 16.780857423732513,
+            "40M+": 23.2496243575524
           },
           "ATT": {
-            "<5M": 54.93807437424185,
-            "5-15M": 38.83610334219172,
-            "15-40M": 27.001262267594615,
-            "40M+": 31.934485253197202
+            "<5M": 43.76533501349219,
+            "5-15M": 38.71723554412333,
+            "15-40M": 18.89607792207812,
+            "40M+": 23.94329256260925
           }
         },
         "tier_fallback": {
-          "<5M": 58.84299422366309,
-          "5-15M": 30.975764020786567,
-          "15-40M": 22.168774878622767,
-          "40M+": 27.007586106731914
+          "<5M": 49.45426336976625,
+          "5-15M": 31.012022536620602,
+          "15-40M": 19.37303000691168,
+          "40M+": 22.253677316597962
         },
         "n_scored": 1015
       },
       "shap_global_top15": [
         {
-          "feature": "age",
-          "mean_abs_shap": 0.27562789375743774
+          "feature": "current_ability",
+          "mean_abs_shap": 0.33740233237969885
         },
         {
-          "feature": "current_ability",
-          "mean_abs_shap": 0.2427913991040191
+          "feature": "age",
+          "mean_abs_shap": 0.2654174600876169
         },
         {
           "feature": "potential",
-          "mean_abs_shap": 0.2187428092814011
-        },
-        {
-          "feature": "minutes",
-          "mean_abs_shap": 0.09842475273491637
-        },
-        {
-          "feature": "xg_chain_p90",
-          "mean_abs_shap": 0.08184928665393801
+          "mean_abs_shap": 0.1736223946229489
         },
         {
           "feature": "age_sq",
-          "mean_abs_shap": 0.06849309549337557
+          "mean_abs_shap": 0.10120944578626385
+        },
+        {
+          "feature": "minutes",
+          "mean_abs_shap": 0.07237474720680774
         },
         {
           "feature": "matches",
-          "mean_abs_shap": 0.05013159574728124
-        },
-        {
-          "feature": "xg_buildup_p90",
-          "mean_abs_shap": 0.040924987726982026
-        },
-        {
-          "feature": "log1p_goals",
-          "mean_abs_shap": 0.03468446591270622
-        },
-        {
-          "feature": "log1p_minutes",
-          "mean_abs_shap": 0.027336011240634596
+          "mean_abs_shap": 0.05144188162781414
         },
         {
           "feature": "months_to_contract_end",
-          "mean_abs_shap": 0.02645196048292761
+          "mean_abs_shap": 0.05075095586380663
         },
         {
-          "feature": "np_xg_p90",
-          "mean_abs_shap": 0.026221170140669315
+          "feature": "fm_mental_mean",
+          "mean_abs_shap": 0.03606704197483841
         },
         {
           "feature": "fm_technical_mean",
-          "mean_abs_shap": 0.025377447414952424
+          "mean_abs_shap": 0.03552214965720839
         },
         {
           "feature": "fm_physical_mean",
-          "mean_abs_shap": 0.019076000266071074
+          "mean_abs_shap": 0.03458935323078393
         },
         {
-          "feature": "market_inflation_index",
-          "mean_abs_shap": 0.017629972426326232
+          "feature": "xg_chain_p90",
+          "mean_abs_shap": 0.03389013132896907
+        },
+        {
+          "feature": "log1p_goals",
+          "mean_abs_shap": 0.03055501730607588
+        },
+        {
+          "feature": "xg_buildup_p90",
+          "mean_abs_shap": 0.025559414740829376
+        },
+        {
+          "feature": "log1p_minutes",
+          "mean_abs_shap": 0.023455087763789413
+        },
+        {
+          "feature": "acceleration",
+          "mean_abs_shap": 0.02243198689172368
         }
       ],
       "features": [
@@ -193,6 +193,7 @@
         "current_ability",
         "potential",
         "potential_gap",
+        "potential_is_dynamic",
         "fm_technical_mean",
         "fm_mental_mean",
         "fm_physical_mean",
@@ -205,11 +206,11 @@
     "wage": {
       "model": "lgbm",
       "metrics": {
-        "point_r2_log": 0.8392,
-        "point_mae_log": 0.2642,
-        "point_spearman": 0.9338,
-        "median_ape_pct": 13.5,
-        "n_test": 1008
+        "point_r2_log": 0.8072,
+        "point_mae_log": 0.3612,
+        "point_spearman": 0.8746,
+        "median_ape_pct": 24.3,
+        "n_test": 1010
       },
       "confidence": {
         "tier_bounds": [
@@ -253,98 +254,98 @@
         },
         "lookup": {
           "GK": {
-            "<20k": 81.60817138542039,
-            "20-50k": 20.54739697327065,
-            "50-100k": 14.121510196434329,
-            "100k+": 7.404093409318463
+            "<20k": 68.22802953223669,
+            "20-50k": 13.918649353182031,
+            "50-100k": 19.934620311284863,
+            "100k+": 21.30865936557238
           },
           "DEF": {
-            "<20k": 57.333586120929745,
-            "20-50k": 21.869172541553095,
-            "50-100k": 11.653206301957237,
-            "100k+": 6.4170037478133475
+            "<20k": 64.23773457824409,
+            "20-50k": 25.492392605827384,
+            "50-100k": 19.22434230488096,
+            "100k+": 22.33037857794762
           },
           "MID": {
-            "<20k": 239.11629097175182,
-            "20-50k": 33.31662707185189,
-            "50-100k": 8.513418740582166,
-            "100k+": 7.357697824155365
+            "<20k": 133.11324194359767,
+            "20-50k": 21.262493278566197,
+            "50-100k": 15.895955222951322,
+            "100k+": 20.034025736090058
           },
           "ATT": {
-            "<20k": 53.285046338443664,
-            "20-50k": 31.702038687002876,
-            "50-100k": 11.382492317514998,
-            "100k+": 13.582980856371037
+            "<20k": 68.22802953223669,
+            "20-50k": 28.33506363229532,
+            "50-100k": 21.02805389300149,
+            "100k+": 28.275696316807007
           }
         },
         "tier_fallback": {
-          "<20k": 81.60817138542039,
-          "20-50k": 31.66013869485044,
-          "50-100k": 11.341029099567791,
-          "100k+": 7.987640561516187
+          "<20k": 68.22802953223669,
+          "20-50k": 25.094714939197836,
+          "50-100k": 19.22434230488096,
+          "100k+": 23.964055047207392
         },
-        "n_scored": 964
+        "n_scored": 966
       },
       "shap_global_top15": [
         {
           "feature": "current_ability",
-          "mean_abs_shap": 0.2838536162010282
+          "mean_abs_shap": 0.3799172361252293
         },
         {
           "feature": "potential",
-          "mean_abs_shap": 0.14928108985522504
+          "mean_abs_shap": 0.15250775131435187
         },
         {
           "feature": "age",
-          "mean_abs_shap": 0.08830944311844359
+          "mean_abs_shap": 0.12837329394257624
         },
         {
           "feature": "months_to_contract_end",
-          "mean_abs_shap": 0.06332555219278665
+          "mean_abs_shap": 0.10453714610211584
         },
         {
-          "feature": "minutes",
-          "mean_abs_shap": 0.0570401020860277
-        },
-        {
-          "feature": "fm_physical_mean",
-          "mean_abs_shap": 0.030257614399067347
-        },
-        {
-          "feature": "potential_gap",
-          "mean_abs_shap": 0.027700648094509447
-        },
-        {
-          "feature": "fm_technical_mean",
-          "mean_abs_shap": 0.02669392443090859
+          "feature": "potential_is_dynamic",
+          "mean_abs_shap": 0.05875518405673984
         },
         {
           "feature": "age_sq",
-          "mean_abs_shap": 0.021404287336330298
+          "mean_abs_shap": 0.05657572172991852
         },
         {
-          "feature": "acceleration",
-          "mean_abs_shap": 0.019849835208633895
+          "feature": "fm_physical_mean",
+          "mean_abs_shap": 0.05379075845954601
+        },
+        {
+          "feature": "fm_technical_mean",
+          "mean_abs_shap": 0.045461600240887766
+        },
+        {
+          "feature": "anticipation",
+          "mean_abs_shap": 0.03350452680358075
+        },
+        {
+          "feature": "potential_gap",
+          "mean_abs_shap": 0.028397665434596278
         },
         {
           "feature": "fm_mental_mean",
-          "mean_abs_shap": 0.01951699332610165
+          "mean_abs_shap": 0.024956033411833178
+        },
+        {
+          "feature": "strength",
+          "mean_abs_shap": 0.022592237205497388
+        },
+        {
+          "feature": "teamwork",
+          "mean_abs_shap": 0.019473830265466435
+        },
+        {
+          "feature": "flair",
+          "mean_abs_shap": 0.018066171568180547
         },
         {
           "feature": "stamina",
-          "mean_abs_shap": 0.018328843188168804
-        },
-        {
-          "feature": "log1p_minutes",
-          "mean_abs_shap": 0.01710500843950027
-        },
-        {
-          "feature": "long_shots",
-          "mean_abs_shap": 0.01668936340010027
-        },
-        {
-          "feature": "pace",
-          "mean_abs_shap": 0.015149013434764633
+          "mean_abs_shap": 0.015771666565035262
         }
       ],
       "features": [
@@ -395,6 +396,7 @@
         "current_ability",
         "potential",
         "potential_gap",
+        "potential_is_dynamic",
         "fm_technical_mean",
         "fm_mental_mean",
         "fm_physical_mean",

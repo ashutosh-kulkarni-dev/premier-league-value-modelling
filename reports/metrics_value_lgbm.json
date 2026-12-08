@@ -2,10 +2,10 @@
   "target": "value",
   "model": "lgbm",
   "n_test": 1015,
-  "mae_log": 0.3916,
-  "mae_log_ci": "[0.3692, 0.4160]",
-  "r2_log": 0.7836,
-  "r2_log_ci": "[0.7521, 0.8106]",
-  "spearman": 0.8738,
-  "median_abs_pct_error": 0.278
+  "mae_log": 0.3428,
+  "mae_log_ci": "[0.3220, 0.3636]",
+  "r2_log": 0.8294,
+  "r2_log_ci": "[0.8022, 0.8537]",
+  "spearman": 0.9043,
+  "median_abs_pct_error": 0.2421
 }

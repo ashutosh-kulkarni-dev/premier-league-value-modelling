@@ -59,16 +59,18 @@ shared_numeric:
   - current_ability
   - potential
   - potential_gap
+  # 1 when potential is the midpoint of a published range ("dynamic potential"), else 0.
+  - potential_is_dynamic
   - fm_technical_mean
   - fm_mental_mean
   - fm_physical_mean
   # contract
   - months_to_contract_end
   # market context: exogenous transfer-market inflation index (big-5 leagues excl. Premier
-  # League, per season, base 2023-24 = 1.0). Lets the model keep predictions in step with
-  # market inflation, applied non-uniformly across the value distribution (a tree learns to
-  # lift expensive-profile players more than squad players). NOT leaky: built from a population
-  # disjoint from the GB1 targets. See transfermarkt_kaggle.market_inflation_index.
+  # League, per season, base 2023-24 = 1.0). NOT leaky: built from a population disjoint from
+  # the GB1 targets. NOTE: it has one value per season, so to a tree it is a season label, and
+  # the test season's value (1.6) lies outside the training range (1.0-1.4); trees do not
+  # extrapolate, so it does not lift test-season predictions to the new price level. See transfermarkt_kaggle.market_inflation_index.
   # (The PL-derived season_* factors remain banned under `excluded`.)
   - market_inflation_index
 
@@ -121,3 +123,9 @@ excluded:
   - season_id
   - team_id
   - join_pass            # join diagnostic
+  # FM per-season bookkeeping (audit columns, not features).
+  - fm_match
+  - fm_age
+  - ca_source
+  - pa_source
+  - contract_source

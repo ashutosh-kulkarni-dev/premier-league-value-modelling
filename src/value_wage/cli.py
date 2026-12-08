@@ -30,6 +30,7 @@ from value_wage.config import (
 from value_wage.data import copy_from_scout_pipeline, load_master, load_master_with_tm
 from value_wage.evaluate import (
     bootstrap_metric_ci,
+    breakdown_metrics,
     compute_metrics,
     plot_pred_vs_actual,
     plot_residuals,
@@ -126,6 +127,31 @@ def data_build(skip_tm: bool = typer.Option(False, help="Skip the TM join (debug
     console.print("[cyan]Join report:[/cyan]")
     for line in tm_result.join_report.summary().splitlines():
         console.print(f"  {line}")
+    if tm_result.fm_report is not None:
+        console.print("[cyan]Per-season FM report:[/cyan]")
+        for line in tm_result.fm_report.summary().splitlines():
+            console.print(f"  {line}")
+    console.print(f"  external contract/wage rows applied: {tm_result.external_rows}")
+
+
+@data_app.command("fm-ranges")
+@_guard
+def data_fm_ranges(
+    fm24_html: Path = typer.Option(..., help="Directory of saved FMInside FM24 player pages."),
+    fm26_html: Path = typer.Option(..., help="Directory of saved FMInside FM26 player pages."),
+) -> None:
+    """Parse saved FMInside pages for dynamic-potential ranges -> data/raw/fm_potential_ranges."""
+    from value_wage.sources.fm_ranges import build_ranges
+
+    settings = get_settings()
+    parts = [
+        build_ranges(sorted(fm24_html.glob("*.html")), "2023-24"),
+        build_ranges(sorted(fm26_html.glob("*.html")), "2025-26"),
+    ]
+    out = pd.concat(parts, ignore_index=True)
+    out.to_parquet(settings.paths.fm_potential_ranges, index=False)
+    console.print(out.groupby(["season", "kind"]).size().to_string())
+    console.print(f"[green]OK[/green] ranges -> {settings.paths.fm_potential_ranges}")
 
 
 # ---------------- features ----------------
@@ -347,6 +373,20 @@ def evaluate_run(
     out_json = settings.paths.reports_dir / f"metrics_{target}_{artifact.model_name}.json"
     out_json.write_text(json.dumps(row, indent=2), encoding="utf-8")
     console.print_json(data=row)
+
+    # Split the holdout by "player also in training?" and by snapshot (see evaluate.breakdown_metrics).
+    fit_ids = set(pd.concat([split.train, split.val])["player_id"])
+    breakdown = breakdown_metrics(
+        y_true_log,
+        preds["pred"],
+        seen_in_train=split.test["player_id"].isin(fit_ids).to_numpy(),
+        snapshot=split.test["snapshot"].to_numpy(),
+    )
+    out_break = (
+        settings.paths.reports_dir / f"metrics_{target}_{artifact.model_name}_breakdown.json"
+    )
+    out_break.write_text(json.dumps(breakdown, indent=2), encoding="utf-8")
+    console.print_json(data=breakdown)
 
     # Diagnostic plots.
     plot_pred_vs_actual(
