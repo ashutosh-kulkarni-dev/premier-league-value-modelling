@@ -517,7 +517,7 @@ def export(settings: Settings | None = None, model_name: str = "lgbm") -> WebBun
         a_eur = np.expm1(a_log)
         p_eur = np.expm1(p_log)
         denom = np.maximum(a_eur, 1.0)
-        metrics = {
+        metrics: dict[str, Any] = {
             "point_r2_log": round(float(r2_score(a_log, p_log)), 4),
             "point_mae_log": round(float(np.mean(np.abs(a_log - p_log))), 4),
             "point_spearman": round(float(spearmanr(a_log, p_log).correlation), 4),
